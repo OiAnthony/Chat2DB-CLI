@@ -1,0 +1,137 @@
+---
+title: Connecting Agents
+description: Enable MCP for an MCP client and install the Agent Skill for Codex or Claude Code.
+---
+
+## MCP
+
+### Enabling MCP
+
+Enable MCP for one edition and wait for its endpoint:
+
+```bash
+chat2db mcp enable --edition community
+```
+
+`mcp enable` relaunches the desktop app and waits for `/mcp` to answer, so it runs on macOS and Windows only.
+
+Check the state of an edition:
+
+```bash
+chat2db mcp status --edition community
+```
+
+`mcp status` reports whether MCP is enabled, whether the token exists, and the endpoint state.
+
+### Configuring an MCP Client
+
+Print the configuration to add to your MCP client:
+
+```bash
+chat2db mcp config --edition community
+```
+
+```json title="Output"
+{
+  "mcpServers": {
+    "chat2db": {
+      "headers": {
+        "x-chat2db-mcp-token": "<token>"
+      },
+      "transport": "streamable_http",
+      "url": "http://127.0.0.1:10825/mcp"
+    }
+  }
+}
+```
+
+<Callout type="warn" title="The configuration contains a secret">
+  The `x-chat2db-mcp-token` value is the edition's MCP token. Treat the output as a secret and do not paste it into logs, issues, or commits.
+</Callout>
+
+Use the `url` the command prints. Community serves MCP at `http://127.0.0.1:10825/mcp`; Pro and Local serve it at `http://127.0.0.1:11924/mcp`.
+
+`mcp config` prints the configuration itself, even with `--json`, and not the `ok`/`data` envelope of other commands.
+
+### Listing Tools
+
+List the tools an edition exposes:
+
+```bash
+chat2db mcp tools --edition community --json
+```
+
+Each entry of `data.tools` describes one tool:
+
+| Field | Contents |
+| --- | --- |
+| `name` | Tool name to pass to `chat2db mcp call`. |
+| `description` | Tool description from the server. |
+| `input_schema` | JSON schema of the tool arguments. |
+| `example_args` | Arguments derived from the schema. |
+| `risk_hint` | `read`, `write`, or `high-risk-write`. |
+| `call_example` | Complete `chat2db mcp call` command for the tool. |
+
+### Calling a Tool
+
+Start with `list_all_datasources`:
+
+```bash
+chat2db mcp call list_all_datasources --edition community --args-json '{}' --json
+```
+
+Pass a returned `dataSourceId` to the datasource-scoped tools:
+
+```bash
+chat2db mcp call list_all_databases --edition community --args-json '{"dataSourceId":179431}' --json
+```
+
+`--args-json` must be a JSON object and defaults to `{}`. `--dry-run` describes the call without sending it.
+
+## Agent Skill
+
+The Agent Skill teaches Codex and Claude Code to operate Chat2DB through the `chat2db` CLI.
+
+### Installing the Skill
+
+Install the Skill for the client you use, or into the current directory without `--client`:
+
+```bash tab="Codex" tab-group="skill-client"
+chat2db skill install --client codex
+```
+
+```bash tab="Claude Code"
+chat2db skill install --client claude-code
+```
+
+| Selector | Path |
+| --- | --- |
+| no `--client` | `<cwd>/chat2db-cli/` |
+| `--client codex` | `~/.codex/skills/chat2db-cli/` |
+| `--client claude-code` | `~/.claude/skills/chat2db-cli/` |
+
+`skill install` downloads the bundle from the latest GitHub Release and verifies its checksum. It refuses a git checkout, and replaces an existing bundle or other content only with `--force --yes`.
+
+### Updating the Skill
+
+```bash tab="Codex" tab-group="skill-client"
+chat2db skill update --client codex
+```
+
+```bash tab="Claude Code"
+chat2db skill update --client claude-code
+```
+
+`skill update` replaces the installed bundle with the version from the latest GitHub Release. It reports `up_to_date` when the installed version is current and refuses to downgrade.
+
+### Removing the Skill
+
+```bash tab="Codex" tab-group="skill-client"
+chat2db skill uninstall --client codex
+```
+
+```bash tab="Claude Code"
+chat2db skill uninstall --client claude-code
+```
+
+`skill uninstall` removes only a bundle that the CLI installed.

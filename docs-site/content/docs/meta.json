@@ -1,0 +1,10 @@
+{
+  "pages": [
+    "index",
+    "---Guides---",
+    "querying-databases",
+    "connecting-agents",
+    "---Reference---",
+    "command-line"
+  ]
+}

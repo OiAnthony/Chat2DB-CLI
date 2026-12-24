@@ -1,0 +1,76 @@
+---
+title: Quick Start
+description: Install the chat2db CLI and run Chat2DB Community.
+---
+
+Chat2DB CLI (`chat2db`) is the official Rust command-line and agent integration toolkit for [Chat2DB](https://github.com/OtterMind/Chat2DB). It manages the desktop app, datasource metadata, SQL, MCP, and the Agent Skill.
+
+## Requirements
+
+- macOS 11 or later on arm64 or x86_64.
+- Windows 10 or 11, 64-bit only.
+- GNU/Linux on arm64 or x86_64 with glibc 2.35 or later. musl-only systems, including Alpine Linux, are not supported.
+
+## Install the CLI
+
+```bash tab="macOS and Linux"
+curl -fsSL https://github.com/OtterMind/Chat2DB-CLI/releases/latest/download/install-cli.sh | sh
+```
+
+```powershell tab="Windows PowerShell"
+iwr https://github.com/OtterMind/Chat2DB-CLI/releases/latest/download/install-cli.ps1 -UseBasicParsing | iex
+```
+
+Verify the installation:
+
+```bash
+command -v chat2db && chat2db version --json
+```
+
+If `chat2db` is not on your `PATH`, add the install directory:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+On Windows the default install path is `%LocalAppData%\Programs\chat2db-cli\chat2db.exe`; open a new terminal after PATH changes.
+
+## Install Chat2DB Community
+
+On macOS or Windows, install the desktop app and inspect its status:
+
+```bash
+chat2db install --edition community
+chat2db status
+```
+
+`community` is the default edition, so `--edition community` may be omitted. Community is local-first and does not require login.
+
+On Linux the CLI and Agent Skill work, while desktop lifecycle, runtime, `db`, `sql`, and `mcp enable`/`disable`/`restart` commands need macOS or Windows with a supported Chat2DB desktop release.
+
+Runtime, datasource, metadata, and SQL commands require a compatible Chat2DB Community 5.3.0 or later build.
+
+## Scripts and Agents
+
+Use `--json` when output is consumed by a script or agent:
+
+```bash
+chat2db status --json
+chat2db version --json
+```
+
+Interactive commands with human-readable output check for a newer release at startup and only print a notice. Set `CHAT2DB_NO_UPDATE_CHECK=1` to disable the check; `--json` output skips it.
+
+## Guides and Reference
+
+<Cards>
+  <Card href="/docs/querying-databases" title="Querying Databases">
+    Inspect datasources and metadata, and run SQL.
+  </Card>
+  <Card href="/docs/connecting-agents" title="Connecting Agents">
+    Enable MCP and install the Agent Skill.
+  </Card>
+  <Card href="/docs/command-line" title="Command Line">
+    Look up commands and options.
+  </Card>
+</Cards>

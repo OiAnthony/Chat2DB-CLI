@@ -1,0 +1,177 @@
+---
+title: Command Line
+description: Commands, flags, and editions of the chat2db CLI.
+---
+
+Run `chat2db <command> --help` for the options of one command on the installed version.
+
+## Commands
+
+### Status and Version
+
+| Command | Description |
+| --- | --- |
+| `chat2db status` | Show the app, runtime, and MCP state of every edition in one response. |
+| `chat2db version` | Print the installed CLI version. |
+| `chat2db -v`, `chat2db --version`, `chat2db -version` | Print the installed CLI version, like `version`. |
+
+### Desktop App Lifecycle
+
+| Command | Description |
+| --- | --- |
+| `chat2db install` | Install or update the desktop app of an edition. |
+| `chat2db uninstall` | Remove the desktop app of an edition, or this CLI binary with `--cli`. |
+| `chat2db start` | Open the desktop app of an edition. |
+| `chat2db stop` | Quit the desktop app of an edition. |
+| `chat2db restart` | Quit and then open the desktop app of an edition. |
+| `chat2db login` | Open the app and wait until Pro or Local detects a login; Community returns `not_applicable`. |
+| `chat2db logout` | Clear the saved Pro or Local login state; Community returns `not_applicable`. |
+
+These commands also accept `--edition all`.
+
+| Flag | Description |
+| --- | --- |
+| `--all` | With `stop`: disable MCP, stop the headless runtime, then quit the app. |
+| `--cli` | With `uninstall`: remove the CLI binary instead of the desktop app. |
+| `--target <path>` | With `uninstall --cli`: path of the CLI binary to remove, by default the current executable. |
+
+### Headless Runtime
+
+| Command | Description |
+| --- | --- |
+| `chat2db runtime status` | Show the state of the headless runtime of an edition. |
+| `chat2db runtime start` | Start or reuse the headless runtime of an edition. |
+| `chat2db runtime stop` | Stop the headless runtime of an edition. |
+
+`db` and `sql` commands start the runtime when they need it.
+
+### Datasources and Metadata
+
+| Command | Description |
+| --- | --- |
+| `chat2db db datasources` | List saved datasources. |
+| `chat2db db datasource` | Show one datasource. |
+| `chat2db db connection-test` | Test a saved datasource or temporary connection fields. |
+| `chat2db db datasource-create` | Create a datasource. |
+| `chat2db db datasource-update` | Change fields of a saved datasource. |
+| `chat2db db datasource-delete` | Delete a datasource; requires `--yes`. |
+| `chat2db db databases` | List the databases of a datasource. |
+| `chat2db db schemas` | List the schemas of a database. |
+| `chat2db db tables` | List the tables of a database or schema. |
+| `chat2db db table` | Show the schema of one table. |
+
+| Flag | Description |
+| --- | --- |
+| `--data-source-id <id>` | Id of a saved datasource. |
+| `--db-type <type>` | Datasource type, for example `MYSQL` or `POSTGRESQL`. |
+| `--url <jdbc-url>` | Full JDBC URL; cannot be combined with `--host`, `--port`, or `--database`. |
+| `--host <host>` | Host for automatic JDBC URL construction. |
+| `--port <port>` | Port for automatic JDBC URL construction. |
+| `--database <db>` | Database name; a default database or service name for automatic URL construction. |
+| `--user <user>` | Datasource user. |
+| `--password <password>` | Datasource password; `datasource-create` requires the flag even when the password is empty. |
+| `--environment-id <id>` | Environment of a datasource: `1` test or `2` release. |
+| `--alias <alias>` | Name of a datasource. |
+| `--service-name <name>` | Service name; overrides `--database` when both are set. |
+| `--service-type <type>` | Service type. |
+| `--storage-type <type>` | Storage type. |
+| `--space-id <id>` | Space id. |
+| `--schema <schema>` | Schema name. |
+| `--table <table>` | Table name for `db table`. |
+| `--page-no <n>` | Page number, by default `1`. |
+| `--page-size <n>` | Page size, by default `100`. |
+| `--refresh` | Refresh the metadata cache. |
+
+### SQL
+
+| Command | Description |
+| --- | --- |
+| `chat2db sql query` | Run SQL through the headless runtime. |
+
+| Flag | Description |
+| --- | --- |
+| `--data-source-id <id>` | Id of the datasource to query. |
+| `--database <db>` | Database to query. |
+| `--schema <schema>` | Schema to query. |
+| `--sql <sql>` | SQL text to run. |
+| `--page-no <n>` | Page number, by default `1`. |
+| `--page-size <n>` | Page size, by default `100`. |
+| `--result-set-id <n>` | Return one result set of multi-result SQL by its 1-based id. |
+| `--no-row-number` | Leave out the synthetic Chat2DB row-number column. |
+
+### MCP
+
+| Command | Description |
+| --- | --- |
+| `chat2db mcp status` | Show MCP settings, app process, and endpoint state; defaults to `--edition all`. |
+| `chat2db mcp enable` | Enable MCP for one edition, relaunch its app, and wait for `/mcp`. |
+| `chat2db mcp disable` | Disable MCP for one edition, relaunch its app, and wait for `/mcp` to stop. |
+| `chat2db mcp restart` | Relaunch an MCP-enabled edition and wait for `/mcp`. |
+| `chat2db mcp config` | Print a generic JSON MCP client config for one edition; it contains the edition's MCP token. |
+| `chat2db mcp tools` | List the tools of the desktop MCP endpoint. |
+| `chat2db mcp call <tool-name>` | Call one tool on the desktop MCP endpoint. |
+
+| Flag | Description |
+| --- | --- |
+| `--args-json <json-object>` | Tool arguments as a JSON object, by default `{}`. |
+
+### Agent Skill
+
+| Command | Description |
+| --- | --- |
+| `chat2db skill install` | Install the skill bundle into the current directory or a client. |
+| `chat2db skill update` | Update an installed skill bundle to the latest version. |
+| `chat2db skill uninstall` | Remove an installed skill bundle. |
+
+| Flag | Description |
+| --- | --- |
+| `--client claude-code` | Use the Claude Code skill directory. |
+| `--client codex` | Use the Codex skill directory. |
+
+| `--client` | Target path |
+| --- | --- |
+| not set | `./chat2db-cli/` |
+| `claude-code` | `~/.claude/skills/chat2db-cli/` |
+| `codex` | `~/.codex/skills/chat2db-cli/` |
+
+### CLI Maintenance
+
+| Command | Description |
+| --- | --- |
+| `chat2db update` | Update this CLI binary from the official CDN. |
+| `chat2db completions` | Print a shell completion script, or write it with `--install`. |
+| `chat2db logs install` | Show the log of a background install; streams text and does not accept `--json`. |
+
+| Flag | Description |
+| --- | --- |
+| `--target <path>` | With `update`: binary path to replace, by default the current executable. |
+| `--shell zsh`, `--shell bash`, `--shell fish` | Shell of the completion script, by default detected from `$SHELL`. |
+| `--install` | Write the completion script to the standard location and wire it into the shell rc. |
+| `--follow` | Stream new log lines as they are appended. |
+
+## Shared Flags
+
+| Flag | Description |
+| --- | --- |
+| `--json` | Print a machine-readable JSON response. |
+| `--edition community\|pro\|local` | Choose the Chat2DB edition; the default is `community`. `install`, `uninstall`, `start`, `stop`, `restart`, `login`, `logout`, and `mcp status` also accept `--edition all`. |
+| `--yes` | Confirm a high-risk write, such as a `--force` replacement or `db datasource-delete`. |
+| `--dry-run` | Describe the change without downloading, writing, or removing files; accepted by `install`, `uninstall`, `skill install`, and `mcp call`. |
+| `--force` | Replace an existing verified app or skill bundle. |
+| `--background` | With `install`: detach the install into a background process, which logs to `~/.local/state/chat2db/`. |
+
+## Editions
+
+| Capability | Community | Pro | Local |
+| --- | :---: | :---: | :---: |
+| Install and desktop lifecycle on macOS/Windows | Yes | Yes | Yes |
+| Headless CLI runtime | Yes | Yes | Yes |
+| Datasource CRUD and metadata | Yes | Yes | Yes |
+| SQL execution | Yes | Yes | Yes |
+| MCP management and tool calls | Yes | Yes | Yes |
+| Account login and logout | Not applicable | Yes | Yes |
+| JSON output | Yes | Yes | Yes |
+
+<Callout type="warn">
+Community runtime, datasource, metadata, and SQL commands require a compatible Chat2DB Community 5.3.0 or later build. The CLI validates the runtime edition, API version, and capabilities before sending business data, and fails on an incompatible runtime instead of falling back to Local or Pro.
+</Callout>
