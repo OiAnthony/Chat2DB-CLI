@@ -1,0 +1,103 @@
+---
+title: Querying Databases
+description: Find a data-source-id, create a datasource, and run SQL with the chat2db CLI.
+---
+
+<Callout title="Platform" type="warn">
+  `db` and `sql` commands run on macOS and Windows only. Other systems exit with
+  `unsupported_platform`.
+</Callout>
+
+The CLI starts the Community runtime when a `db` or `sql` command needs it, so
+`chat2db runtime start` is optional. Commands use the `community` edition unless
+you pass another `--edition`.
+
+## Listing Datasources
+
+Every database command takes the id of a Chat2DB datasource. List the datasources
+and take the id you need:
+
+```bash
+chat2db db datasources --json
+```
+
+## Creating a Datasource
+
+Test the connection before you create a datasource, so that a wrong password or
+an unreachable host fails first:
+
+```bash
+chat2db db connection-test --db-type MYSQL --host 127.0.0.1 --port 3306 --database demo --user root --password '<password>' --json
+```
+
+A failed test exits with the error code `datasource_connection_failed`.
+
+Create the datasource with the same connection fields:
+
+```bash
+chat2db db datasource-create --db-type MYSQL --host 127.0.0.1 --port 3306 --database demo --user root --password '<password>' --environment-id 1 --json
+```
+
+`--environment-id` is `1` for TEST and `2` for RELEASE. Pass `--password ''` for a
+datasource without a password.
+
+The new datasource has an id of its own. List the datasources again to read it:
+
+```bash
+chat2db db datasources --json
+```
+
+### Using a JDBC URL
+
+For a datasource type that `--host`, `--port` and `--database` do not build a URL
+for, pass the full JDBC URL with `--url`. `--url` cannot be combined with the host
+fields:
+
+```bash
+chat2db db connection-test --db-type MYSQL --url 'jdbc:mysql://127.0.0.1:3306/demo' --user root --password '<password>' --json
+```
+
+`datasource-create` takes `--url` the same way.
+
+## Listing Databases, Schemas, and Tables
+
+```bash
+chat2db db databases --data-source-id 123 --json
+chat2db db schemas --data-source-id 123 --database postgres --json
+chat2db db tables --data-source-id 123 --database postgres --schema public --json
+chat2db db table --data-source-id 123 --database postgres --schema public --table users --json
+```
+
+`db table` shows the columns of one table. Add `--refresh` to a metadata command to
+refresh the metadata cache.
+
+## Running SQL
+
+```bash
+chat2db sql query --data-source-id 123 --database postgres --schema public --sql 'select 1' --json
+```
+
+Omit `--schema` for a database that has no schemas.
+
+### Paging Through Results
+
+A query returns one page of results, with `--page-no 1 --page-size 100` by default.
+When the response reports `hasNextPage`, run the same query with the next
+`--page-no`:
+
+```bash
+chat2db sql query --data-source-id 123 --database postgres --schema public --sql 'select * from users' --page-no 2 --page-size 100 --json
+```
+
+### Selecting One Result Set
+
+SQL that returns more than one result set, like `select 1; select 2`, returns a
+`resultSetId` for each of them. Pass that id with `--result-set-id` to read one
+result set:
+
+```bash
+chat2db sql query --data-source-id 123 --database postgres --schema public --sql 'select 1; select 2' --result-set-id 2 --no-row-number --json
+```
+
+`--no-row-number` leaves out the synthetic row-number column that Chat2DB adds to
+results.
